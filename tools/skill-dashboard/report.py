@@ -209,7 +209,7 @@ def build_report(cfg, records, meta, sync_result):
                    for when, skill_id, event in recent],
         "skills": skills,
         "projects": projects_summary(events, names, lambda sid: rows[sid]["name"]),
-        # Priced in the page (web/cost-model.js); online, live rows from the console replace these.
+        # Priced in the page (web/cost-model.js); online, live rows from Slate replace these.
         "costRows": (rows := cost_rows(cfg, titles)),
         "costMeta": cost_meta(cfg, {r["p"]: names.get(r["p"], r["p"]) for r in rows}),
         # The cloud sessions' part of the counts above. Every Mac pulls the same cloud

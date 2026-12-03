@@ -44,8 +44,12 @@ export function openListbox(anchor, { label, options, value, onPick, searchLabel
 }
 
 /** Links between pages, drawn as tabs. items: [{ href, label, current }]. */
-export const Tabs = ({ label, items }) => h("nav", { class: "tabs", "aria-label": label },
-  items.map((t) => h("a", { class: ["tabs__link", t.current && "is-current"], href: t.href, "aria-current": t.current ? "page" : null }, t.label)));
+/** One link in the sidebar's page list (Graphite's SidebarMenuButton). */
+export const NavItem = ({ href, label, icon, current }) =>
+  h("a", { class: "nav__item", href, "aria-current": current ? "page" : null }, icon ? Icon(icon) : null, h("span", {}, label));
+
+/** The sidebar's page list: items are { href, label, icon, current }. */
+export const NavList = ({ label, items }) => h("nav", { class: "nav", "aria-label": label }, items.map(NavItem));
 
 /** A button that shows the current choice and opens the list. */
 export function Dropdown({ label, options, value, onChange, searchLabel, searchMin, prefix }) {

@@ -49,7 +49,7 @@ TOKEN_FIELDS = ("in", "out", "cw5m", "cw1h", "cr")
 def cost_rows(cfg, titles):
     """Token usage summed per local day, project, session, model and source ("mac" or "cloud"):
     what the page's cost model (web/cost-model.js) prices. The Worker serves rows of the same
-    shape from the console's database (cloud/src/cost.js), so both pages price the same way.
+    shape from Slate's database (cloud/src/cost.js), so both pages price the same way.
     Leaves out the costLeaveOut folders. `titles` is sessions.json."""
     skip = left_out(cfg)
     rows = {}

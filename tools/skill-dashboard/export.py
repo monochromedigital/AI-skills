@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The read-only form of the dashboard, for the online console.
+"""The read-only form of the dashboard, for Slate online.
 
 Two pieces, kept apart on purpose:
   - snapshot_report() builds the data: the same report the local page shows,

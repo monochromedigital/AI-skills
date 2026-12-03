@@ -1,5 +1,5 @@
 // The steps for adding a cloud environment to tracking, opened from the
-// Cloud environments panel. Names the console address and the file on the
+// Cloud environments panel. Names the Slate upload address and the file on the
 // Mac that holds the lines to paste; never shows the key itself.
 
 import { COPY, fill } from "../../content.js";

@@ -1,4 +1,8 @@
-# Skills dashboard
+# Slate
+
+Slate is Monochrome's skills dashboard, one of three internal platforms with
+Carbon and Graphite, and styled like them (see **Design** below). It was
+called "the console" until December 2026; see **Moving from the console**.
 
 A local page that lists every skill on this Mac, counts how often each one is
 used across all Claude Code sessions (and in which projects and sessions),
@@ -103,8 +107,8 @@ stored anywhere this can read, so they never appear.
 
 How it's worked out: `cost.py` sums token counts per day, project, session,
 model and source; the page prices those rows with `web/cost-model.js`. The
-online console gets rows of the same shape live from its database
-(`cloud/src/cost.js`), so both price the same way, and the console's cost is
+online page gets rows of the same shape live from its database
+(`cloud/src/cost.js`), so both price the same way, and Slate's online cost is
 current without this Mac: cloud sessions as they report, each Mac as of its
 last sync.
 
@@ -117,7 +121,7 @@ pay each month, so the heading can say how the API-price figure compares. The
 `costLeaveOut` in `config.json` lists folders whose token cost is someone
 else's: now `~/Desktop/Code/CRK` (Crackwits client work, which Crackwits pays
 for). Replies from those folders and their subfolders are left out of every
-cost figure, and their token rows are never uploaded to the online console.
+cost figure, and their token rows are never uploaded to Slate online.
 Skill uses there still count everywhere else on the page. Add a folder to the
 list to leave it out too.
 
@@ -125,7 +129,7 @@ list to leave it out too.
 
 Claude Code cloud sessions (claude.ai/code, `claude --cloud`, the mobile Code
 tab) run on Anthropic's servers, so nothing about them is on this Mac. Claude
-Code can report each request it makes over OpenTelemetry, and the console
+Code can report each request it makes over OpenTelemetry, and the Slate
 Worker receives those reports (`cloud/src/cloud.js`): it keeps the model,
 token counts, session and time of every request, and the name of each skill
 used. Prompts and replies are not sent. The daily sync (and **Check for
@@ -166,22 +170,29 @@ alternative (organization-managed settings) needs a Team or Enterprise plan.
 To replace the key: make a new one, `npx wrangler secret put CLOUD_INGEST_TOKEN`
 in `cloud/`, and paste the new lines into the environment.
 
-## The online console: https://console.monochrome.digital
+## Slate online: https://slate.monochrome.digital
 
 A read-only copy of the dashboard on Cloudflare (account "Monochrome"), built
 from three parts in `cloud/`:
 
-- **D1 database** `monochrome-console`: skill uses, token usage per reply
+- **D1 database** `monochrome-console` (its first name: D1 databases can't be
+  renamed, and the Worker finds it by id): skill uses, token usage per reply
   (Macs and cloud sessions), session titles and the latest dashboard snapshot
   per Mac. Tables are in `cloud/migrations/`. The page's cost comes live from
   here (`/api/cost-rows`); the rest of the page from the latest snapshot.
-- **Worker** `monochrome-console` (`cloud/src/worker.js`) with two addresses:
-  - `console.monochrome.digital` serves the page and its data. Data is only
-    served to people Cloudflare Access has signed in; until Access is set up
-    (the `ACCESS_*` vars in `wrangler.jsonc`), every data request is refused.
-  - `monochrome-console.monochrome-digital.workers.dev` only accepts uploads
-    (`POST /api/ingest/<kind>`) carrying the upload key. Nothing is readable there.
-- **Cloudflare Access** in front of `console.monochrome.digital`. Sign-in is
+- **Two Workers running the same code** (`cloud/src/worker.js`), one door each:
+  - `monochrome-slate` (`wrangler.jsonc`) serves the page and its data at
+    `slate.monochrome.digital`. Data is only served to people Cloudflare
+    Access has signed in; until Access is set up (the `ACCESS_*` vars in
+    `wrangler.jsonc`), every data request is refused.
+  - `monochrome-console` (`wrangler.upload.jsonc`) is the upload address,
+    `monochrome-console.monochrome-digital.workers.dev`. It only accepts
+    uploads (`POST /api/ingest/<kind>`, `/v1/logs`) carrying an upload key,
+    and holds both keys as secrets. Nothing is readable there. It keeps the
+    console's name so every Mac and cloud environment kept working through the
+    rename without a change; see "Moving from the console" below.
+- **Cloudflare Access** in front of `slate.monochrome.digital` (the Access app
+  is still named "Monochrome Console"). Sign-in is
   either your Cloudflare account or a one-time code emailed to you, but only
   addresses in the policy **Monochrome console - Johnny only** get in. To let a
   teammate in, add their email to that policy (Zero Trust → Access controls →
@@ -189,17 +200,19 @@ from three parts in `cloud/`:
 
 Day to day:
 - `python3 tools/skill-dashboard/cloud_sync.py` sends new rows and a fresh
-  snapshot; the Claude app's scheduled task **Monochrome console: daily sync**
+  snapshot; the Claude app's scheduled task **Monochrome Slate: daily sync**
   runs it every morning (or at the app's next launch). Re-sending is harmless:
   the database ignores rows it already has.
 - **Deploys happen on their own**: Cloudflare Workers Builds watches `main` on
-  GitHub (root `tools/skill-dashboard/cloud`, build `python3 ../build_site.py`,
-  deploy `npx wrangler deploy`), so merging a pull request publishes it, from
-  a cloud session as well as from this Mac. `npm run deploy` in `cloud/` still
-  works for a manual deploy. `npm run migrate` applies new database migrations
+  GitHub with one build per Worker (root `tools/skill-dashboard/cloud`, build
+  `python3 ../build_site.py`; deploy `npx wrangler deploy` for Slate and
+  `npx wrangler deploy -c wrangler.upload.jsonc` for the upload Worker), so
+  merging a pull request publishes both, from a cloud session as well as from
+  this Mac. `npm run deploy` and `npm run deploy:upload` in `cloud/` still
+  work for a manual deploy. `npm run migrate` applies new database migrations
   and stays manual (the build's key can't change the database).
 - The upload key is in `~/.claude/skill-usage/secrets.json` (owner-only) and
-  set on the Worker as the `INGEST_TOKEN` secret. It is never in the repo.
+  set on the upload Worker as the `INGEST_TOKEN` secret. It is never in the repo.
 
 ### Database write limit
 
@@ -251,7 +264,7 @@ created on the first sync). On the other Mac:
 5. **Optional:** the session-start hook below, so nothing is lost to the
    30-day transcript cleanup.
 
-The console opens on the Mac that synced most recently. A **Mac** picker in the
+Slate online opens on the Mac that synced most recently. A **Mac** picker in the
 header lists **All Macs** and then each Mac with its last sync; choosing a Mac
 loads that Mac's snapshot. The list comes from `/api/machines` (behind the same
 sign-in), and the page only reads it online, so the local dashboard never shows
@@ -276,7 +289,7 @@ written by `ledger.py` from Claude Code's own transcripts:
 |---|---|
 | `events.jsonl` | One line per skill use: skill, time, project, session, how it was called |
 | `tokens.jsonl` | One line per Claude reply: model, input/output/cache tokens, project, session (for the cost view) |
-| `cloud-tokens.jsonl`, `cloud-events.jsonl` | Cloud-session requests and skill uses pulled from the console (never uploaded again) |
+| `cloud-tokens.jsonl`, `cloud-events.jsonl` | Cloud-session requests and skill uses pulled from Slate online (never uploaded again) |
 | `cloud-environment.env` | The lines to paste into your cloud environment (owner-only; holds the cloud key) |
 | `sessions.json` | Session titles (yours, else the generated one) |
 | `seen.json` | The date each skill was first seen ("Recently added") |
@@ -284,11 +297,11 @@ written by `ledger.py` from Claude Code's own transcripts:
 | `state.json` | How far each transcript has been read, so syncs only read new lines |
 | `remote-cache.json`, `mcp-status.json` | Last GitHub update check and MCP health check |
 | `trash/` | Uninstalled personal skills, restorable from the page |
-| `machine.json` | This Mac's id and name for the online console |
-| `cloud-state.json` | How many rows have already been sent to the online console |
-| `secrets.json` | The upload key for the online console (owner-only, never in git) |
+| `machine.json` | This Mac's id and name for Slate online |
+| `cloud-state.json` | How many rows have already been sent to Slate online |
+| `secrets.json` | The upload key for Slate online (owner-only, never in git) |
 
-Each Mac also sends its rows to the online console's database (Cloudflare D1,
+Each Mac also sends its rows to Slate's online database (Cloudflare D1,
 see above), which is what lets two Macs, and later teammates, share one history.
 
 ## Keep the history while the page is closed (optional)
@@ -326,19 +339,55 @@ days that happened while the page was never opened.
 | `usage.py` | Per-project and per-session breakdowns |
 | `actions.py` | The page's actions (single, bulk, groups), each re-checked against a fresh listing |
 | `cost.py` | Token usage summed per day, project, session, model and source; applies `costLeaveOut` |
-| `web/cost-model.js` | Prices those rows into the cost section (local page and console alike) |
-| `web/combine.js` | Adds every Mac's snapshot into one report for the console's All Macs view |
-| `cloud/src/cost.js` | The same rows, live from the console's database |
+| `web/cost-model.js` | Prices those rows into the cost section (local page and Slate online alike) |
+| `web/combine.js` | Adds every Mac's snapshot into one report for Slate online's All Macs view |
+| `cloud/src/cost.js` | The same rows, live from Slate's online database |
 | `fixtures/` | Made-up sample data for previews (`make_sample.py` regenerates it) |
 | `report.py` | Joins it all into the JSON the page renders |
 | `server.py` | Local server, security checks, background jobs |
 | `export.py` | Builds the read-only snapshot and the page without data |
-| `cloud_sync.py` | Sends new rows and the snapshot to the online console |
-| `cloud_pull.py` | Pulls cloud-session rows down from the console |
+| `cloud_sync.py` | Sends new rows and the snapshot to Slate online |
+| `cloud_pull.py` | Pulls cloud-session rows down from Slate online |
 | `web/pages/` | The two pages: `overview.js` and `skills.js` |
 | `build_site.py` | Writes the page into `cloud/public` for deploys |
 | `cloud/` | The Cloudflare Worker, its config and database migrations |
-| `web/` | The page: `tokens.css` → `ui.js`, `popover.js`, `controls.js` (dropdowns, menus), `overlays.js`, `charts.js` → `features/dashboard/` → `app.js` + `handlers.js`; all text in `content.js` and `copy-table.js` |
+| `web/` | The page: `tokens.css` (and `fonts/`) → `ui.js`, `popover.js`, `controls.js` (dropdowns, menus), `overlays.js`, `charts.js` → `features/dashboard/` → `app.js` + `handlers.js`; all text in `content.js` and `copy-table.js` |
+
+## Design
+
+Slate, Graphite and Carbon share one look: black, white and neutral greys,
+with colour only for status (red error, green success, blue info, orange
+warning), Inter for text and Geist Mono for code, 12px cards and a sidebar.
+`web/tokens.css` holds every raw value. Its palette and semantic tiers are
+copied, same names and values, from Graphite's `src/tokens/tokens.css`
+(repo `monochromedigital/graphite`), so a change there is a copy here; the
+third tier is Slate's own sizes. `app.css` draws Graphite's shadcn/ui shapes
+(card, button, badge, table, sidebar, sheet, dialog) from those tokens with no
+build step, and both the local page and Slate online use the same files. The
+fonts are bundled in `web/fonts/` (latin subset, SIL Open Font License, see
+the licence files there), so the page needs no font service.
+Screenshots of both pages, light and dark, are in `docs/screenshots/`.
+
+## Moving from the console
+
+Slate was "the console" until December 2026. The rename kept everything that
+other machines point at, so no Mac and no cloud environment had to change:
+
+- **The upload address stayed.** The old `monochrome-console` Worker became
+  the upload Worker (`cloud/wrangler.upload.jsonc`) and kept its secrets, so
+  `config.json`, `cloud-environment.env`, each environment's network list and
+  OpenTelemetry endpoint, and the personal skill `cloud-env-tracking` all still
+  name `monochrome-console.monochrome-digital.workers.dev`.
+- **The page moved** to the new `monochrome-slate` Worker at
+  `slate.monochrome.digital`, with its own Workers Builds trigger. The upload
+  Worker's build was reconnected to deploy `wrangler.upload.jsonc`.
+- **`console.monochrome.digital` was removed** from the old Worker. The Access
+  app (still named "Monochrome Console") covers `slate.monochrome.digital`.
+- **The database** kept its name, `monochrome-console`, because D1 databases
+  can't be renamed; both Workers bind it by id.
+
+Only the scheduled task's name on each Mac still says console; renaming it to
+**Monochrome Slate: daily sync** is cosmetic.
 
 `python3 ~/.claude/skills/atomic-design/scripts/check_atomic.py tools/skill-dashboard`
 checks the page code against the atomic-design rules (`atomic.config.json`

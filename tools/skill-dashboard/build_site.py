@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the console page into cloud/public for `wrangler deploy`.
+"""Writes the Slate page into cloud/public for `wrangler deploy`.
 The page reads its data from /api/report, which the Worker serves only to
 people Cloudflare Access has signed in. Run by `npm run deploy` in cloud/."""
 
