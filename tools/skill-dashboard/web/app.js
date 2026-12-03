@@ -8,6 +8,7 @@ import { COPY, fill } from "./content.js";
 import { BulkBar, planBulk } from "./features/dashboard/bulk.js";
 import { SkillDetail } from "./features/dashboard/detail.js";
 import { Masthead } from "./features/dashboard/masthead.js";
+import { PageColumn, Sidebar } from "./features/dashboard/shell.js";
 import { skillMenuItems } from "./features/dashboard/menu.js";
 import { rowsBetween, SkillsTable } from "./features/dashboard/table.js";
 import { createHandlers } from "./handlers.js";
@@ -125,26 +126,23 @@ function openDetail(skill) {
 const costHandlers = { onPick: (path) => showProject(path), onPeriod: (id) => { state.costPeriod = id; render(); } };
 
 // ── layout ──
-// "All Macs" leads the list whenever the console has any Mac to show.
+// "All Macs" leads the list whenever Slate has any Mac to show.
 const machineChoices = () => (state.machines.length ? [{ id: ALL_MACHINES, name: COPY.page.allMachines }, ...state.machines] : []);
 const Header = () => Masthead({ view: state.view, report: state.report, loading: state.loading, machines: machineChoices(),
-  nav: Object.entries(ROUTES).map(([view, href]) => ({ href, label: COPY.nav[view], current: view === state.view })),
   onMachine: (id) => { state.machine = id; load(); },
   onRefresh: () => load(), onCheckUpdates: () => load({ refresh: true }) });
 
 const render = () => redraw(() => {
   const r = state.report;
-  if (!r) {
-    app.replaceChildren(Header(), h("p", { class: "empty" }, state.error ? fill(COPY.page.loadFailed, { error: state.error }) : COPY.page.loading));
-    return;
-  }
+  const frame = (...content) => app.replaceChildren(Sidebar({ routes: ROUTES, current: state.view }), PageColumn(Header(), ...content));
+  if (!r) return frame(h("p", { class: "empty" }, state.error ? fill(COPY.page.loadFailed, { error: state.error }) : COPY.page.loading));
   slots.table = Table();
   slots.bulk = Bulk();
   const page = state.view === "skills"
     ? SkillsPage(r, { table: slots.table, bulk: slots.bulk, onAction: act.runAction, mcpChecking: state.mcpChecking, showProject, openDetail })
     : OverviewPage(r, { costPeriod: state.costPeriod, costHandlers, onManage: () => goTo("skills"),
       onSkill: (item) => openDetail(r.skills.find((s) => s.id === item.id)) });
-  app.replaceChildren(Header(), ...page);
+  frame(...page);
 });
 
 load();

@@ -1,7 +1,9 @@
-// Words for the two pages (Overview and Skills), the page tabs, and the
+// Words for the app's name, the two pages (Overview and Skills) and their
+// sidebar links, and the
 // Overview's cost tiles and skills snapshot. Merged into COPY by content.js.
 
 export const OVERVIEW_COPY = {
+  app: { name: "Slate", tagline: "Monochrome skills" },
   nav: { label: "Pages", overview: "Overview", skills: "Skills" },
   views: {
     overview: { title: "Overview", lede: "What your Claude Code work would cost at API prices, and a snapshot of your skills." },

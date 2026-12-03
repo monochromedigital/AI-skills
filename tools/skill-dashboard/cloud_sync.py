@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sends this Mac's data to the online console (Cloudflare Worker + D1).
+"""Sends this Mac's data to Slate online (Cloudflare Worker + D1).
 
 What goes up, each run:
   - new lines of events.jsonl (skill uses) and tokens.jsonl (token usage),
@@ -80,7 +80,7 @@ def main():
             f"{cloud['ingestUrl']}/api/ingest/{kind}", data=body.encode(), method="POST",
             headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
                      "X-Machine-Id": machine["id"], "X-Machine-Name": urllib.parse.quote(machine["name"]),
-                     "User-Agent": "monochrome-console-sync"})
+                     "User-Agent": "monochrome-slate-sync"})
         try:
             with urllib.request.urlopen(request, timeout=cloud["timeoutSeconds"], context=context) as response:
                 return json.loads(response.read())["written"]

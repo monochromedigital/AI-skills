@@ -1,4 +1,4 @@
-"""Copy cloud-session usage from the online console down to this Mac.
+"""Copy cloud-session usage from Slate online down to this Mac.
 
 Claude Code cloud sessions report their requests and skill uses to the
 console Worker (cloud/src/cloud.js). This pulls the rows it hasn't seen yet
@@ -32,7 +32,7 @@ def pull(cfg, log=print):
         while True:
             request = urllib.request.Request(
                 f"{cloud['ingestUrl']}/api/cloud/{kind}?after={cursors.get(kind, 0)}",
-                headers={"Authorization": f"Bearer {token}", "User-Agent": "monochrome-console-sync"})
+                headers={"Authorization": f"Bearer {token}", "User-Agent": "monochrome-slate-sync"})
             with urllib.request.urlopen(request, timeout=cloud["timeoutSeconds"], context=context) as response:
                 rows = json.loads(response.read())
             if not rows:

@@ -1,10 +1,10 @@
-// The Monochrome console on Cloudflare: one Worker, two doors.
+// Slate on Cloudflare: one Worker, two doors.
 //
-// console.monochrome.digital  The page and its read API. Cloudflare Access
+// slate.monochrome.digital  The page and its read API. Cloudflare Access
 //   signs people in before a request reaches this code, and the API checks
 //   Access's signed token itself as well. If Access isn't configured (the two
 //   ACCESS_* vars are empty) or the token doesn't verify, data is refused:
-//   the console fails closed, never open.
+//   Slate fails closed, never open.
 //
 // *.workers.dev  The upload door. Each Mac POSTs new rows to /api/ingest/<kind>
 //   with its secret token; cloud sessions POST OpenTelemetry logs to /v1/logs

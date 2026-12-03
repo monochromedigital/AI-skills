@@ -45,7 +45,8 @@ TOKEN_PLACEHOLDER = "{{DASHBOARD_TOKEN}}"
 SAMPLE = TOOL_DIR / "fixtures" / "sample-report.json" if "--sample" in sys.argv else None
 TOKEN_HEADER = "X-Dashboard-Token"
 CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                 ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json"}
+                 ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json",
+                 ".woff2": "font/woff2"}
 
 JOBS = {}
 LOCKS = {"skills": threading.Lock(), "mcp": threading.Lock(), "groups": threading.Lock()}
@@ -182,7 +183,7 @@ def main():
     host, port = CFG["server"]["host"], CFG["server"]["port"]
     httpd = ThreadingHTTPServer((host, port), Handler)
     httpd.daemon_threads = True
-    print(f"Skills dashboard: http://{host}:{port}" + (" (sample data, read-only)" if SAMPLE else ""), flush=True)
+    print(f"Slate: http://{host}:{port}" + (" (sample data, read-only)" if SAMPLE else ""), flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

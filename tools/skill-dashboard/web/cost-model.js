@@ -1,7 +1,7 @@
 // Page layer: prices token usage and builds the cost section's data, one
 // breakdown per month (newest first) and one for all time. The rows are token
 // counts summed per day, project, session, model and source; they come from
-// cost.py on the Mac and, on the online console, live from its database
+// cost.py on the Mac and, on Slate online, live from its database
 // (cloud/src/cost.js), so both pages price the same way.
 //
 // A reply's cost, per million tokens at the list prices in `meta.models`:

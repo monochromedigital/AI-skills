@@ -45,7 +45,7 @@
     "accountSkills": "https://claude.ai/settings/capabilities"
   },
   "cloud": {
-    "ingestUrl": "https://monochrome-console.monochrome-digital.workers.dev",
+    "ingestUrl": "https://monochrome-slate.monochrome-digital.workers.dev",
     "dataPath": "/api/report", "machinesPath": "/api/machines", "costRowsPath": "/api/cost-rows",
     "chunkBytes": 400000,
     "timeoutSeconds": 60

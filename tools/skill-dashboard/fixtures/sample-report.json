@@ -10,7 +10,7 @@
   "accountSkills": "https://claude.ai/settings/capabilities"
  },
  "cloudSetup": {
-  "host": "monochrome-console.monochrome-digital.workers.dev",
+  "host": "monochrome-slate.monochrome-digital.workers.dev",
   "envFile": "~/.claude/skill-usage/cloud-environment.env"
  },
  "ui": {

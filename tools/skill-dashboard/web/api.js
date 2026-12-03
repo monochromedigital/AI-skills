@@ -9,8 +9,8 @@ import { buildCost } from "./cost-model.js";
 const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.content;
 const TOKEN = meta("dashboard-token");
 const SNAPSHOT_DATA = meta("dashboard-data");
-const MACHINES = meta("dashboard-machines"); // online console only: every Mac that has synced
-const COST_ROWS = meta("dashboard-cost-rows"); // online console only: live usage totals from its database
+const MACHINES = meta("dashboard-machines"); // Slate online only: every Mac that has synced
+const COST_ROWS = meta("dashboard-cost-rows"); // Slate online only: live usage totals from its database
 const MINUTE_MS = 60000;
 const TOKEN_HEADER = "X-Dashboard-Token";
 
@@ -20,7 +20,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const localToday = () => new Date(Date.now() - new Date().getTimezoneOffset() * MINUTE_MS).toISOString().slice(0, 10);
 const utcOffsetMinutes = () => -new Date().getTimezoneOffset();
 
-/** Live usage rows from the console (cloud sessions as they happen, each Mac as of its last sync); null if not online. */
+/** Live usage rows from Slate (cloud sessions as they happen, each Mac as of its last sync); null if not online. */
 async function liveCostRows() {
   if (!COST_ROWS) return null;
   try {
@@ -31,7 +31,7 @@ async function liveCostRows() {
   }
 }
 
-/** Price the report's usage rows (or the console's live ones) into report.cost. */
+/** Price the report's usage rows (or Slate's live ones) into report.cost. */
 async function withCost(report) {
   if (!report.costMeta) return report;
   const live = await liveCostRows();

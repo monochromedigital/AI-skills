@@ -1,6 +1,6 @@
 // GET /api/cost-rows?tz=<minutes east of UTC>: token usage summed per local day,
 // project, session, model and source, the same rows cost.py makes on the Mac,
-// so the console prices them live with the page's own model (web/cost-model.js).
+// so Slate prices them live with the page's own model (web/cost-model.js).
 // Cloud sessions are as current as their last report; each Mac as of its last
 // sync. SQLite sums and serialises the rows (json_group_array), so the Worker
 // passes the text through without parsing it.

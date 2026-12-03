@@ -31,8 +31,9 @@ export function UsagePanel(report) {
   const label = (d) => day(localDay(d.date));
   const tooltipFor = (d) => fill(d.count === 1 ? COPY.usage.tooltipOne : COPY.usage.tooltip, { date: label(d), count: number(d.count) });
   const chart = DailyBars({ data: report.daily, valueOf: (d) => d.count, tooltipFor, xLabelFor: label, ariaLabel: COPY.usage.title });
-  const srTable = h("table", { class: "sr-only" }, h("caption", {}, COPY.usage.srTable),
-    report.daily.map((d) => h("tr", {}, h("th", {}, label(d)), h("td", {}, d.count))));
+  // Wrapped: a table grows to fit its rows whatever its height, so the clipping box is a div.
+  const srTable = h("div", { class: "sr-only" }, h("table", {}, h("caption", {}, COPY.usage.srTable),
+    report.daily.map((d) => h("tr", {}, h("th", {}, label(d)), h("td", {}, d.count)))));
   return Panel({
     title: COPY.usage.title, className: "panel--wide",
     caption: fill(COPY.usage.caption, { days: report.windows.chartDays }),
