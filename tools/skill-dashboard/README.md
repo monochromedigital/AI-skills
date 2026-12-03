@@ -146,7 +146,7 @@ To turn it on, edit your cloud environment at claude.ai/code (any browser):
    **Cloud environments** panel lists each environment by it, with its cost and
    its last report, so one that stops reporting stands out.
 2. **Network access**: choose **Custom**, add
-   `monochrome-slate.monochrome-digital.workers.dev`, and tick **Also include
+   `monochrome-console.monochrome-digital.workers.dev`, and tick **Also include
    default list of common package managers** so sessions keep working as before.
 
 It counts from then on; earlier cloud sessions can't be recovered. Do this only
@@ -180,12 +180,17 @@ from three parts in `cloud/`:
   (Macs and cloud sessions), session titles and the latest dashboard snapshot
   per Mac. Tables are in `cloud/migrations/`. The page's cost comes live from
   here (`/api/cost-rows`); the rest of the page from the latest snapshot.
-- **Worker** `monochrome-slate` (`cloud/src/worker.js`) with two addresses:
-  - `slate.monochrome.digital` serves the page and its data. Data is only
-    served to people Cloudflare Access has signed in; until Access is set up
-    (the `ACCESS_*` vars in `wrangler.jsonc`), every data request is refused.
-  - `monochrome-slate.monochrome-digital.workers.dev` only accepts uploads
-    (`POST /api/ingest/<kind>`) carrying the upload key. Nothing is readable there.
+- **Two Workers running the same code** (`cloud/src/worker.js`), one door each:
+  - `monochrome-slate` (`wrangler.jsonc`) serves the page and its data at
+    `slate.monochrome.digital`. Data is only served to people Cloudflare
+    Access has signed in; until Access is set up (the `ACCESS_*` vars in
+    `wrangler.jsonc`), every data request is refused.
+  - `monochrome-console` (`wrangler.upload.jsonc`) is the upload address,
+    `monochrome-console.monochrome-digital.workers.dev`. It only accepts
+    uploads (`POST /api/ingest/<kind>`, `/v1/logs`) carrying an upload key,
+    and holds both keys as secrets. Nothing is readable there. It keeps the
+    console's name so every Mac and cloud environment kept working through the
+    rename without a change; see "Moving from the console" below.
 - **Cloudflare Access** in front of `slate.monochrome.digital` (the Access app
   is still named "Monochrome Console"). Sign-in is
   either your Cloudflare account or a one-time code emailed to you, but only
@@ -199,13 +204,15 @@ Day to day:
   runs it every morning (or at the app's next launch). Re-sending is harmless:
   the database ignores rows it already has.
 - **Deploys happen on their own**: Cloudflare Workers Builds watches `main` on
-  GitHub (root `tools/skill-dashboard/cloud`, build `python3 ../build_site.py`,
-  deploy `npx wrangler deploy`), so merging a pull request publishes it, from
-  a cloud session as well as from this Mac. `npm run deploy` in `cloud/` still
-  works for a manual deploy. `npm run migrate` applies new database migrations
+  GitHub with one build per Worker (root `tools/skill-dashboard/cloud`, build
+  `python3 ../build_site.py`; deploy `npx wrangler deploy` for Slate and
+  `npx wrangler deploy -c wrangler.upload.jsonc` for the upload Worker), so
+  merging a pull request publishes both, from a cloud session as well as from
+  this Mac. `npm run deploy` and `npm run deploy:upload` in `cloud/` still
+  work for a manual deploy. `npm run migrate` applies new database migrations
   and stays manual (the build's key can't change the database).
 - The upload key is in `~/.claude/skill-usage/secrets.json` (owner-only) and
-  set on the Worker as the `INGEST_TOKEN` secret. It is never in the repo.
+  set on the upload Worker as the `INGEST_TOKEN` secret. It is never in the repo.
 
 ### Database write limit
 
@@ -363,34 +370,24 @@ Screenshots of both pages, light and dark, are in `docs/screenshots/`.
 
 ## Moving from the console
 
-The rename changed the Worker's name, so Cloudflare treats `monochrome-slate`
-as a new Worker. The old `monochrome-console` Worker keeps running untouched,
-on `console.monochrome.digital` and its own upload address, and writes to the
-same database, so nothing stops syncing while you move. Once every step below
-is done and a day's syncs have reached Slate, delete the old Worker.
+Slate was "the console" until December 2026. The rename kept everything that
+other machines point at, so no Mac and no cloud environment had to change:
 
-1. **Workers Builds.** In Cloudflare, connect the repo to the new Worker (root
-   `tools/skill-dashboard/cloud`, build `python3 ../build_site.py`, deploy
-   `npx wrangler deploy`), or deploy once by hand with `npm run deploy` in
-   `cloud/`. The build connected to `monochrome-console` should refuse the
-   merge (Workers Builds stops when the config's name doesn't match its
-   Worker); disconnect it before merging so it can't deploy anything.
-2. **Secrets.** `npx wrangler secret put INGEST_TOKEN` and
-   `npx wrangler secret put CLOUD_INGEST_TOKEN` in `cloud/`, with the same
-   values as before (`secrets.json` on the Mac).
-3. **Access.** Add `slate.monochrome.digital` to the Access app "Monochrome
-   Console" (Zero Trust → Access → Applications). Until then Slate online
-   refuses every data request: it fails closed.
-4. **Every Mac.** `git pull` so `config.json` names the new upload address,
-   and rename the scheduled task to **Monochrome Slate: daily sync**.
-5. **Cloud environments.** In each tracked environment at claude.ai/code,
-   swap `monochrome-console.monochrome-digital.workers.dev` for
-   `monochrome-slate.monochrome-digital.workers.dev` in both the network
-   allow-list and the OpenTelemetry endpoint line. Make the same swap in
-   `~/.claude/skill-usage/cloud-environment.env` on the Mac and in the
-   personal skill `cloud-env-tracking`.
-6. **The old address.** Remove `console.monochrome.digital` (delete the old
-   Worker, or its custom domain) when nothing uses it any more.
+- **The upload address stayed.** The old `monochrome-console` Worker became
+  the upload Worker (`cloud/wrangler.upload.jsonc`) and kept its secrets, so
+  `config.json`, `cloud-environment.env`, each environment's network list and
+  OpenTelemetry endpoint, and the personal skill `cloud-env-tracking` all still
+  name `monochrome-console.monochrome-digital.workers.dev`.
+- **The page moved** to the new `monochrome-slate` Worker at
+  `slate.monochrome.digital`, with its own Workers Builds trigger. The upload
+  Worker's build was reconnected to deploy `wrangler.upload.jsonc`.
+- **`console.monochrome.digital` was removed** from the old Worker. The Access
+  app (still named "Monochrome Console") covers `slate.monochrome.digital`.
+- **The database** kept its name, `monochrome-console`, because D1 databases
+  can't be renamed; both Workers bind it by id.
+
+Only the scheduled task's name on each Mac still says console; renaming it to
+**Monochrome Slate: daily sync** is cosmetic.
 
 `python3 ~/.claude/skills/atomic-design/scripts/check_atomic.py tools/skill-dashboard`
 checks the page code against the atomic-design rules (`atomic.config.json`

@@ -8,8 +8,9 @@
   "account_id": "55dcb446c6bf58a1caccfba55d6c730c",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
-  // Kept on for uploads from each Mac; the Worker serves nothing else there.
-  "workers_dev": true,
+  // Off: uploads go to the monochrome-console Worker (wrangler.upload.jsonc),
+  // which holds the upload keys. Slate itself only serves the page.
+  "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "slate.monochrome.digital", "custom_domain": true }],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },

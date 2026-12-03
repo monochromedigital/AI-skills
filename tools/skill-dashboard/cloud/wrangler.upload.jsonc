@@ -1,0 +1,21 @@
+{
+  // Slate's upload address: the Worker that was "the console", kept under its
+  // old name so every Mac and cloud environment keeps sending to
+  // monochrome-console.monochrome-digital.workers.dev unchanged, with the upload
+  // keys it already holds (INGEST_TOKEN, CLOUD_INGEST_TOKEN: Worker secrets,
+  // kept across deploys). Same code as Slate; with no custom domain it only
+  // answers on workers.dev, which is the upload door (see src/worker.js).
+  // Deployed by its own Workers Builds trigger: npx wrangler deploy -c wrangler.upload.jsonc
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "monochrome-console",
+  "account_id": "55dcb446c6bf58a1caccfba55d6c730c",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Same database as Slate (wrangler.jsonc): uploads land where the page reads.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "monochrome-console", "database_id": "537f76bb-6599-4dea-b063-4bf3647fccdf", "migrations_dir": "migrations" }
+  ],
+  "observability": { "enabled": true }
+}

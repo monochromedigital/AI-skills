@@ -1,4 +1,4 @@
-// Slate on Cloudflare: one Worker, two doors.
+// Slate on Cloudflare: one script, two doors, each deployed as its own Worker.
 //
 // slate.monochrome.digital  The page and its read API. Cloudflare Access
 //   signs people in before a request reaches this code, and the API checks
@@ -6,8 +6,9 @@
 //   ACCESS_* vars are empty) or the token doesn't verify, data is refused:
 //   Slate fails closed, never open.
 //
-// *.workers.dev  The upload door. Each Mac POSTs new rows to /api/ingest/<kind>
-//   with its secret token; cloud sessions POST OpenTelemetry logs to /v1/logs
+// *.workers.dev  The upload door, served by the monochrome-console Worker
+//   (wrangler.upload.jsonc), which holds the upload keys. Each Mac POSTs new
+//   rows to /api/ingest/<kind> with its secret token; cloud sessions POST OpenTelemetry logs to /v1/logs
 //   with a separate key (cloud.js). The only read is /api/cloud/<kind>, which
 //   needs the Mac's key and returns cloud-session rows for the Mac to pull.
 //
