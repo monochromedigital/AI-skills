@@ -191,12 +191,14 @@ from three parts in `cloud/`:
     and holds both keys as secrets. Nothing is readable there. It keeps the
     console's name so every Mac and cloud environment kept working through the
     rename without a change; see "Moving from the console" below.
-- **Cloudflare Access** in front of `slate.monochrome.digital` (the Access app
-  is still named "Monochrome Console"). Sign-in is
-  either your Cloudflare account or a one-time code emailed to you, but only
-  addresses in the policy **Monochrome console - Johnny only** get in. To let a
-  teammate in, add their email to that policy (Zero Trust → Access controls →
-  Policies); the emailed code is how they sign in.
+- **Cloudflare Access** in front of `slate.monochrome.digital` (Access app
+  **Slate**). Sign-in is Google, through **Monochrome Apps**: one Google
+  sign-in shared by every Monochrome app (Slate, Graphite, Carbon), set up in
+  the Google Cloud project `carbon-516508` (display name Monochrome Apps) and
+  added to Cloudflare as the login method of that name. Signing in to one of
+  them signs you in to the others. Only addresses in the policy
+  **Monochrome console - Johnny only** get into Slate. To let a teammate in,
+  add their email to that policy (Zero Trust → Access controls → Policies).
 
 Day to day:
 - `python3 tools/skill-dashboard/cloud_sync.py` sends new rows and a fresh
@@ -382,7 +384,7 @@ other machines point at, so no Mac and no cloud environment had to change:
   `slate.monochrome.digital`, with its own Workers Builds trigger. The upload
   Worker's build was reconnected to deploy `wrangler.upload.jsonc`.
 - **`console.monochrome.digital` was removed** from the old Worker. The Access
-  app (still named "Monochrome Console") covers `slate.monochrome.digital`.
+  app (renamed **Slate**, same AUD) covers `slate.monochrome.digital`.
 - **The database** kept its name, `monochrome-console`, because D1 databases
   can't be renamed; both Workers bind it by id.
 
