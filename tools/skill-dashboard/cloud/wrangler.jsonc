@@ -19,7 +19,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "monochrome-console", "database_id": "537f76bb-6599-4dea-b063-4bf3647fccdf", "migrations_dir": "migrations" }
   ],
-  // Cloudflare Access app "Monochrome Console" (Zero Trust team autumn-block-83f7),
+  // Cloudflare Access app "Slate" (Zero Trust team autumn-block-83f7),
   // which must list slate.monochrome.digital as a domain: AUD is per app, not per domain.
   // Neither value is secret: they say which sign-ins to trust. Empty = refuse all data.
   "vars": {
