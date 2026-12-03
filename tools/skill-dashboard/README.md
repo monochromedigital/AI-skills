@@ -197,7 +197,7 @@ from three parts in `cloud/`:
   the Google Cloud project `carbon-516508` (display name Monochrome Apps) and
   added to Cloudflare as the login method of that name. Signing in to one of
   them signs you in to the others. Only addresses in the policy
-  **Monochrome console - Johnny only** get into Slate. To let a teammate in,
+  **Slate - Johnny only** get into Slate. To let a teammate in,
   add their email to that policy (Zero Trust → Access controls → Policies).
 
 Day to day:
