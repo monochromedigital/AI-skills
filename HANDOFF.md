@@ -28,6 +28,8 @@ needs. Six skills ship today:
 | `linear-ticket-writing` | Turns vague tasks into agent-executable Linear tickets |
 | `morning` | Renders a styled morning brief as an HTML artifact |
 
+Slate, Monochrome's skills dashboard (formerly `tools/skill-dashboard`), now lives in [monochromedigital/slate](https://github.com/monochromedigital/slate).
+
 **Who it's for.** Monochrome Digital — Johnny Bou Malhab
 (`johnny@monochrome.digital`, GitHub `johnny-bm`). The two client-facing skills
 deliver under one of **four peer agency brands**: `all-in` (ALL IN),
