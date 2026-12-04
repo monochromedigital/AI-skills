@@ -4,6 +4,8 @@ Custom [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-ski
 
 Each folder under `skills/` is a self-contained skill: a `SKILL.md` with YAML frontmatter (`name`, `description`) plus any supporting assets, reference docs, or scripts it needs.
 
+Slate, Monochrome's skills dashboard (formerly `tools/skill-dashboard`), now lives in [monochromedigital/slate](https://github.com/monochromedigital/slate).
+
 ## What's in here
 
 | Skill | What it does |
